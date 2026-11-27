@@ -13,7 +13,9 @@ type RouteT = RouteProp<RootStackParamList, 'ProductDetails'>;
 type Nav = NativeStackNavigationProp<RootStackParamList, 'ProductDetails'>;
 
 export default function ProductDetailsScreen() {
-  const { params } = useRoute<RouteT>();
+  // const { params } = useRoute<RouteT>();
+  const { params } = useRoute<RouteProp<RootStackParamList, 'ProductDetails'>>();
+  const productId = params.productId; // всегда string
   const navigation = useNavigation<Nav>();
   const add = useCartStore((s) => s.add);
 
@@ -23,16 +25,14 @@ export default function ProductDetailsScreen() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const p = await fetchProductById(params.productId);
+      const p = await fetchProductById(productId);
       if (alive) {
         setProduct(p ?? null);
         setLoading(false);
       }
     })();
-    return () => {
-      alive = false;
-    };
-  }, [params.productId]);
+    return () => { alive = false; };
+  }, [productId]);
 
   if (loading) {
     return (
