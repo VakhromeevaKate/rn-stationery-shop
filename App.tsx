@@ -9,6 +9,9 @@ import { AuthProvider, useAuth } from './auth/AuthContext';
 import AuthScreen from './screens/AuthScreen';
 import { useEffect } from 'react';
 
+import { Provider } from 'react-redux';
+import { store } from './stores/store';
+
 export default function App() {
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
@@ -45,9 +48,11 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
-       <AuthProvider>
-        <Gate />
-      </AuthProvider>
+      <Provider store={store}>
+        <AuthProvider>
+          <Gate />
+        </AuthProvider>
+      </Provider>
     </SafeAreaProvider>
   );
 }

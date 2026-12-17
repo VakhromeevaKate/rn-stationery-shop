@@ -7,6 +7,7 @@
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-navigation/native": "^7.5.0",
     "@react-navigation/native-stack": "^7.20.0",
+    "@reduxjs/toolkit": "^2.16.0",
     "crypto-js": "^4.2.0",
     "expo": "~57.0.34",
     "expo-auth-session": "~57.0.17",
@@ -27,7 +28,8 @@
     "react-native-safe-area-context": "~5.7.0",
     "react-native-screens": "~4.26.0",
     "react-native-web": "^0.21.2",
-    "zustand": "^5.0.15"
+    "react-redux": "^9.3.1",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@types/crypto-js": "^4.2.2",

@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { CartLine, Product } from '../types/product';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -12,59 +14,69 @@ interface CartState {
   clear: () => void;
 }
 
-export const useCartStore = create<CartState>((set) => ({
-  lines: {},
+export const useCartStore = create<CartState>()(
+  persist(
+    (set) => ({
+      lines: {},
 
-  add: (product, quantity = 1) =>
-    set((state) => {
-      const existing = state.lines[product.id];
-      return {
-        lines: {
-          ...state.lines,
-          [product.id]: existing
-            ? { ...existing, quantity: existing.quantity + quantity }
-            : { product, quantity },
-        },
-      };
+      add: (product, quantity = 1) =>
+        set((state) => {
+          const existing = state.lines[product.id];
+          return {
+            lines: {
+              ...state.lines,
+              [product.id]: existing
+                ? { ...existing, quantity: existing.quantity + quantity }
+                : { product, quantity },
+            },
+          };
+        }),
+
+      remove: (productId) =>
+        set((state) => {
+          const { [productId]: _removed, ...rest } = state.lines;
+          return { lines: rest };
+        }),
+
+      increment: (productId) =>
+        set((state) => {
+          const line = state.lines[productId];
+          if (!line) return state;
+          return {
+            lines: {
+              ...state.lines,
+              [productId]: { ...line, quantity: line.quantity + 1 },
+            },
+          };
+        }),
+
+      decrement: (productId) =>
+        set((state) => {
+          const line = state.lines[productId];
+          if (!line) return state;
+          // Если количество станет 0 — просто удаляем позицию
+          if (line.quantity <= 1) {
+            const { [productId]: _removed, ...rest } = state.lines;
+            return { lines: rest };
+          }
+          return {
+            lines: {
+              ...state.lines,
+              [productId]: { ...line, quantity: line.quantity - 1 },
+            },
+          };
+        }),
+
+      clear: () => set({ lines: {} }),
     }),
-
-  remove: (productId) =>
-    set((state) => {
-      const { [productId]: _removed, ...rest } = state.lines;
-      return { lines: rest };
-    }),
-
-  increment: (productId) =>
-    set((state) => {
-      const line = state.lines[productId];
-      if (!line) return state;
-      return {
-        lines: {
-          ...state.lines,
-          [productId]: { ...line, quantity: line.quantity + 1 },
-        },
-      };
-    }),
-
-  decrement: (productId) =>
-    set((state) => {
-      const line = state.lines[productId];
-      if (!line) return state;
-      // Если количество станет 0 — просто удаляем позицию
-      if (line.quantity <= 1) {
-        const { [productId]: _removed, ...rest } = state.lines;
-        return { lines: rest };
-      }
-      return {
-        lines: {
-          ...state.lines,
-          [productId]: { ...line, quantity: line.quantity - 1 },
-        },
-      };
-    }),
-
-  clear: () => set({ lines: {} }),
-}));
+    {
+      name: 'cart-storage',
+      storage: createJSONStorage(() => AsyncStorage),
+      // Персистим только lines — функции-actions сериализовать бессмысленно
+      partialize: (state) => ({ lines: state.lines }),
+    },
+  ),
+);
 
 // ---------- Селекторы ----------
 export const selectCartCount = (s: CartState): number =>
